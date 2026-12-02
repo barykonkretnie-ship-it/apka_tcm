@@ -39,3 +39,19 @@ Projekt jest stroną statyczną. Konfiguracja vercel.json ustawia preset Other, 
 Zaimportuj repozytorium `barykonkretnie-ship-it/apka_tcm` w Vercel, wybierz katalog główny repozytorium i Deploy. Przy połączeniu z GitHub kolejne wdrożenia mogą uruchamiać się po pushu.
 
 Flaga --web-only nie tworzy pobieralnych plików w katalogu nadrzędnym. Katalogi źródłowych ekstrakcji nie są publicznymi zasobami witryny. Gra i katalog wzorców są publiczne po wdrożeniu; postępy nadal pozostają wyłącznie w przeglądarce użytkownika.
+
+## Plansza „Deeptech Akcelerator” (animacja WebGL)
+
+Animowana plansza 1920 × 1080 „Światło na zakręcie”: geometria wiązki światłowodów renderowana w OGL, pętla 8 s, przełączana warstwa tytułu w Poppins Bold 700.
+
+```sh
+npm run akcelerator
+```
+
+Podgląd: http://localhost:3000/akcelerator/. Klawisze: T tytuł, Spacja pauza, ←/→ krok 0,25 s, R nakładka referencji (`public/akcelerator/reference.webp`), H ukrycie paska. Parametry adresu: `?title=0`, `?t=4.8` (zatrzymany kadr), `?reflex=0.5`.
+
+- `public/akcelerator/config.js` — czas pętli (`loopSeconds`), jasność refleksów (`reflexIntensity`, `bendIntensity`, `glowStrength`), widoczność tytułu (`showTitle`), paleta i ziarno losowe.
+- `public/akcelerator/fibers.js` — tory, rodziny włókien, trzy plany, wybór włókien dla refleksów.
+- `public/akcelerator/main.js` — shadery, refleks z okresową fazą, poświata, tone mapping.
+
+OGL i krój Poppins są skopiowane do `public/akcelerator/vendor` i `public/akcelerator/fonts`, więc plansza działa bez internetu. Odświeżenie kopii po aktualizacji pakietów: `npm install && npm run vendor:akcelerator`.

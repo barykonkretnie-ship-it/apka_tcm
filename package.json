@@ -6,10 +6,16 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
+    "akcelerator": "node -e \"console.log('Podgląd: http://localhost:' + (process.env.PORT || 3000) + '/akcelerator/')\" && node server.js",
+    "vendor:akcelerator": "cp -r node_modules/ogl/src/. public/akcelerator/vendor/ogl/ && cp node_modules/@fontsource/poppins/files/poppins-latin-700-normal.woff2 node_modules/@fontsource/poppins/files/poppins-latin-ext-700-normal.woff2 public/akcelerator/fonts/",
     "test": "node --test",
     "build": "node build.mjs"
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@fontsource/poppins": "^5.3.0",
+    "ogl": "^1.0.11"
   }
 }

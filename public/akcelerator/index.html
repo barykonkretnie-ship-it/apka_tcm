@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deeptech Akcelerator — Światło na zakręcie</title>
+  <link rel="preload" href="./fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <!-- Nakładka porównawcza: zapisz referencję jako reference.webp w tym katalogu i naciśnij R. -->
+    <img id="reference" data-src="./reference.webp" alt="" hidden>
+    <!-- Osobna, przełączana warstwa tytułu (klawisz T lub ?title=0). -->
+    <h1 id="title">Deeptech<br>Akcelerator</h1>
+  </div>
+  <div id="hud">
+    <span id="time"></span>
+    <span>T tytuł · Spacja pauza · ←/→ ±0,25 s · R referencja · H ukryj</span>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
