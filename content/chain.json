@@ -1,0 +1,30 @@
+{
+  "title": "Łańcuch przyczynowo-skutkowy",
+  "source": "Skrypt „Toksyny”, rozdz. 01 „Toksyny i ekspozycje środowiskowe” — rycina „Łańcuchy przyczynowo-skutkowe” (Ryszard Grzebyk / Naturopath Opinion).",
+  "note": "Kolejność ogniw odtwarza koncepcję autora skryptu. To ćwiczenie z zapamiętania treści skryptu, nie opis potwierdzonych zależności medycznych.",
+  "stages": [
+    { "id": "rodzice", "title": "Od rodziców do stresu" },
+    { "id": "srodowisko", "title": "Od środowiska do odporności" },
+    { "id": "zakazenia", "title": "Od zakażeń do choroby" }
+  ],
+  "links": [
+    { "id": "rodzice", "label": "Mama i tata", "stage": "rodzice", "fixed": "start" },
+    { "id": "poczecie", "label": "Poczęcie, ciąża, rozwój układów organizmu", "stage": "rodzice" },
+    { "id": "nerwowy", "label": "Układ nerwowy i hormonalny", "stage": "rodzice" },
+    { "id": "niemowle", "label": "Okres niemowlęcy, bariera krew–mózg, szczepienia", "stage": "rodzice" },
+    { "id": "psychika", "label": "Kształtowanie psychiki, stres", "stage": "rodzice" },
+    { "id": "toksyny", "label": "Toksyny chemiczne (GMO, metale ciężkie, powietrze, woda)", "stage": "srodowisko" },
+    { "id": "promieniowanie", "label": "Promieniowanie i fale elektromagnetyczne", "stage": "srodowisko" },
+    { "id": "sen", "label": "Sen, ruch, płuca", "stage": "srodowisko" },
+    { "id": "ph", "label": "pH", "stage": "srodowisko" },
+    { "id": "trawienny", "label": "Układ trawienny", "stage": "srodowisko" },
+    { "id": "zapalny", "label": "Stan zapalny", "stage": "srodowisko" },
+    { "id": "alergie", "label": "Alergie", "stage": "srodowisko" },
+    { "id": "odpornosciowy", "label": "Układ odpornościowy", "stage": "srodowisko" },
+    { "id": "zakazenia", "label": "Zakażenia patogenami", "stage": "zakazenia" },
+    { "id": "krwionosny", "label": "Układ krwionośny", "stage": "zakazenia" },
+    { "id": "narzady", "label": "Jelita, wątroba, nerki", "stage": "zakazenia" },
+    { "id": "limfa", "label": "Limfa", "stage": "zakazenia" },
+    { "id": "choroba", "label": "Choroba", "stage": "zakazenia", "fixed": "end" }
+  ]
+}

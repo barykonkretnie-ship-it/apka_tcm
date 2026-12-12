@@ -55,3 +55,14 @@ Do tego **Baza ziół**: 21 wzorców po dwa zioła, ★ oznacza zioło wiodące.
 - `herb-engine.js` — logika quizów; `npm run build` łączy ją z danymi w `public/herbs.js`.
 
 Błędne odpowiedzi pochodzą wyłącznie z wzorców innego narządu i innej rodziny (Qi/Yang, Yin/Krew/Jing, Wilgoć, Zastój, Yang w górę), więc np. Shu Di Huang nigdy nie jest „błędną” odpowiedzią dla Niedoboru Yin Serca. W quizie objawów pokazywane są tylko objawy, których nie mają wzorce stojące za błędnymi odpowiedziami.
+
+## Moduł: Łańcuch przyczynowo-skutkowy
+
+18 ogniw ze skryptu „Toksyny” (rozdz. 01, rycina „Łańcuchy przyczynowo-skutkowe”, Ryszard Grzebyk / Naturopath Opinion): od „Mama i tata” do „Choroba”, w trzech etapach. Kolejność odtwarza koncepcję autora skryptu; ćwiczenie służy zapamiętaniu jego treści.
+
+- **Ułóż cały łańcuch** — 16 ogniw między stałym początkiem a końcem; klikasz je po kolei.
+- **Ułóż etap łańcucha** — te same ogniwa w trzech krótszych odcinkach.
+- **Co jest dalej?** — ogniwo → wybór następnego z 3 propozycji (bez sąsiednich ogniw jako pułapek).
+- **Zobacz łańcuch** — cała kolejność do nauki.
+
+Układanie jest oceniane według poprawnych połączeń między sąsiednimi ogniwami, więc jedna pomyłka na początku nie zeruje całego wyniku. Dane: `content/chain.json`, logika: `chain-engine.js` (build generuje `public/chain.js`).
