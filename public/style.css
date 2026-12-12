@@ -50,3 +50,9 @@ legend{font-size:11px;letter-spacing:1px;margin-bottom:18px;color:#64725d}
 .chain-view{padding-left:26px;font-size:15px;line-height:1.6}.chain-view li{padding:6px 0;border-bottom:1px solid var(--line)}.chain-view li.is-fixed{font-weight:600;color:var(--green)}.chain-view.compact{font-size:13px}.chain-view.compact li{padding:3px 0}
 @media(max-width:800px){.chain-board{grid-template-columns:1fr}.chain-pool-wrap{position:static;order:-1}}
 .chain-text{flex:1;min-width:0}
+.chain-link.slot.is-next{border-color:#83956b;color:#63775e;font-style:italic}.chain-link.placed.missed{border-color:#c9a54a;background:#fbf3dc}
+.chain-hint{min-height:22px;margin:8px 0 0;font-size:13px}.chain-hint.ok{color:#3f6b49}.chain-hint.bad{color:#944c3e}
+.shake{animation:chain-shake .35s}@keyframes chain-shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+button.chain-link.loose.wrong{border-color:#ba8570;background:#f5e9e0;color:#7a3b2e}
+@media(max-width:800px){.chain-hint:not(:empty){position:fixed;left:16px;right:16px;bottom:16px;z-index:5;margin:0;padding:12px 14px;border-radius:10px;background:white;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.15)}}

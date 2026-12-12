@@ -60,9 +60,9 @@ Błędne odpowiedzi pochodzą wyłącznie z wzorców innego narządu i innej rod
 
 18 ogniw ze skryptu „Toksyny” (rozdz. 01, rycina „Łańcuchy przyczynowo-skutkowe”, Ryszard Grzebyk / Naturopath Opinion): od „Mama i tata” do „Choroba”, w trzech etapach. Kolejność odtwarza koncepcję autora skryptu; ćwiczenie służy zapamiętaniu jego treści.
 
-- **Ułóż cały łańcuch** — 16 ogniw między stałym początkiem a końcem; klikasz je po kolei.
+- **Ułóż cały łańcuch** — 16 ogniw między stałym początkiem a końcem; klikasz je po kolei, z natychmiastową oceną.
 - **Ułóż etap łańcucha** — te same ogniwa w trzech krótszych odcinkach.
 - **Co jest dalej?** — ogniwo → wybór następnego z 3 propozycji (bez sąsiednich ogniw jako pułapek).
 - **Zobacz łańcuch** — cała kolejność do nauki.
 
-Układanie jest oceniane według poprawnych połączeń między sąsiednimi ogniwami, więc jedna pomyłka na początku nie zeruje całego wyniku. Dane: `content/chain.json`, logika: `chain-engine.js` (build generuje `public/chain.js`).
+Każde kliknięcie jest sprawdzane od razu: poprawne ogniwo trafia do łańcucha, błędne mruga na czerwono i zostaje na liście. Wynik to liczba ogniw ułożonych za pierwszym razem; te, które wymagały kilku prób, są w łańcuchu zaznaczone na żółto. Dane: `content/chain.json`, logika: `chain-engine.js` (build generuje `public/chain.js`).

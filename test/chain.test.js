@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chain, chainLinks, chainTasks, orderTask, checkOrder, nextQuestion } from '../public/chain.js';
+import { chain, chainLinks, chainTasks, orderTask, tryPlace, taskScore, nextQuestion } from '../public/chain.js';
 
 const seeds = [0, .25, .5, .99].map(seed => () => seed);
 
@@ -29,15 +29,18 @@ test('zadania układania: początek i koniec stałe, pula nie jest gotowym rozwi
   }
 });
 
-test('ocena liczy poprawne połączenia, a nie pozycje', () => {
+test('każde kliknięcie jest od razu sprawdzane; liczą się ogniwa ułożone za pierwszym razem', () => {
   const task = orderTask(chainLinks, 'Cały łańcuch');
-  const perfect = checkOrder(task, task.answer);
-  assert.deepEqual([perfect.correct, perfect.total, perfect.solved], [17, 17, true]);
-  // Swapping the first two links breaks only three connections.
-  const swapped = [task.answer[1], task.answer[0], ...task.answer.slice(2)];
-  const result = checkOrder(task, swapped);
-  assert.equal(result.solved, false);
-  assert.equal(result.correct, 14);
+  assert.equal(tryPlace(task, task.answer[1]), false);
+  assert.deepEqual(task.placed, []);
+  assert.equal(tryPlace(task, task.answer[0]), true);
+  assert.equal(tryPlace(task, task.answer[0]), false);
+  for (const id of task.answer.slice(1)) assert.equal(tryPlace(task, id), true);
+  assert.deepEqual(task.placed, task.answer);
+  assert.deepEqual(taskScore(task), { firstTry: 14, total: 16, mistakes: 2 });
+  const clean = orderTask(chainLinks, 'Cały łańcuch');
+  for (const id of clean.answer) tryPlace(clean, id);
+  assert.deepEqual(taskScore(clean), { firstTry: 16, total: 16, mistakes: 0 });
 });
 
 test('„Co jest dalej?”: jedna poprawna odpowiedź, bez sąsiadów jako pułapek', () => {

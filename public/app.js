@@ -1,5 +1,5 @@
 import { questions, patterns, shuffled, evaluate, symptomChoices, prepareQuestion } from './questions.js';
-import { chain, chainLinks, chainModes, chainTasks, orderTask, checkOrder } from './chain.js';
+import { chain, chainLinks, chainModes, chainTasks, orderTask, tryPlace, taskScore } from './chain.js';
 import { herbs, herbPatterns, herbQuizzes, herbRound, herbQuestion, patternById, herbById, herbsOf } from './herbs.js';
 
 const app = document.querySelector('#app');
@@ -226,44 +226,57 @@ function chainNav(subtitle) {
 function showOrderTask() {
   const task = chainState.tasks[chainState.index];
   task.placed = [];
-  task.checked = false;
-  app.innerHTML = `<section class="quiz-shell chain-shell">${chainNav(task.title)}<article class="pattern-heading"><span class="small-label">${chainModes[chainState.mode].title.toLocaleUpperCase('pl')}</span><h1 tabindex="-1" id="question-heading">${task.title}</h1><p>Klikaj ogniwa w kolejności, od pierwszego po „${task.start.label}”. Kliknięte ogniwo w łańcuchu wraca na listę.</p></article><div class="chain-board"><ol class="chain-track" id="chain-track"></ol><div class="chain-pool-wrap"><span class="small-label">OGNIWA DO UŁOŻENIA</span><div class="chain-pool" id="chain-pool"></div></div></div><div class="check-bar"><span id="chain-count" aria-live="polite"></span><button class="primary" id="check" type="button" disabled>Sprawdź łańcuch <span>→</span></button></div><div id="feedback" aria-live="polite"></div></section>`;
+  task.missed = new Set();
+  app.innerHTML = `<section class="quiz-shell chain-shell">${chainNav(task.title)}<article class="pattern-heading"><span class="small-label">${chainModes[chainState.mode].title.toLocaleUpperCase('pl')}</span><h1 tabindex="-1" id="question-heading">${task.title}</h1><p>Klikaj ogniwa po kolei, zaczynając od tego, które jest po „${task.start.label}”. Każde kliknięcie jest od razu sprawdzane.</p></article><div class="chain-board"><ol class="chain-track" id="chain-track"></ol><div class="chain-pool-wrap"><span class="small-label">OGNIWA DO UŁOŻENIA</span><p class="chain-hint" id="chain-hint" aria-live="polite"></p><div class="chain-pool" id="chain-pool"></div></div></div><div id="feedback" aria-live="polite"></div></section>`;
   document.querySelector('#back').onclick = home;
-  document.querySelector('#check').onclick = checkChain;
   renderOrder(task);
   document.querySelector('#question-heading').focus();
 }
 
-function renderOrder(task, result = null) {
-  const step = (id, i) => {
-    const mark = result ? (result.marks[i] ? 'hit' : 'wrong') : '';
-    return `<li><button type="button" class="chain-link placed ${mark}" data-id="${id}" ${task.checked ? 'disabled' : ''}><span class="chain-number">${i + 1}</span><span class="chain-text">${chainLabel(id)}</span>${result ? `<span class="selection-status">${result.marks[i] ? 'Dobre połączenie' : 'Złe połączenie z poprzednim ogniwem'}</span>` : ''}</button></li>`;
-  };
+function renderOrder(task) {
+  const done = task.placed.length === task.answer.length;
+  const step = (id, i) => `<li><div class="chain-link placed ${task.missed.has(i) ? 'missed' : 'hit'}"><span class="chain-number">${i + 1}</span><span class="chain-text">${chainLabel(id)}</span></div></li>`;
   const empty = task.answer.length - task.placed.length;
-  document.querySelector('#chain-track').innerHTML = `<li><div class="chain-link fixed">${task.start.label}</div></li>${task.placed.map(step).join('')}${Array.from({ length: empty }, () => '<li><div class="chain-link slot">…</div></li>').join('')}<li><div class="chain-link fixed ${result ? (result.endOk ? 'hit' : 'wrong') : ''}">${task.end.label}</div></li>`;
+  document.querySelector('#chain-track').innerHTML = `<li><div class="chain-link fixed">${task.start.label}</div></li>${task.placed.map(step).join('')}${Array.from({ length: empty }, (_, k) => `<li><div class="chain-link slot ${k === 0 ? 'is-next' : ''}">${k === 0 ? 'Następne ogniwo?' : '…'}</div></li>`).join('')}<li><div class="chain-link fixed ${done ? 'hit' : ''}">${task.end.label}</div></li>`;
   const pool = task.pool.filter(id => !task.placed.includes(id));
-  document.querySelector('#chain-pool').innerHTML = pool.length ? pool.map(id => `<button type="button" class="chain-link loose" data-id="${id}">${chainLabel(id)}</button>`).join('') : `<p class="source-note">${task.checked ? 'Łańcuch sprawdzony.' : 'Wszystkie ogniwa ułożone — sprawdź łańcuch.'}</p>`;
-  document.querySelector('#chain-count').textContent = `Ułożono: ${task.placed.length} z ${task.answer.length}`;
-  document.querySelector('#check').disabled = task.checked || empty > 0;
-  if (task.checked) return;
-  document.querySelectorAll('.chain-link.loose').forEach(b => b.onclick = () => { task.placed.push(b.dataset.id); renderOrder(task); });
-  document.querySelectorAll('.chain-link.placed').forEach(b => b.onclick = () => { task.placed = task.placed.filter(id => id !== b.dataset.id); renderOrder(task); });
+  document.querySelector('#chain-pool').innerHTML = pool.map(id => `<button type="button" class="chain-link loose" data-id="${id}">${chainLabel(id)}</button>`).join('');
+  document.querySelectorAll('.chain-link.loose').forEach(b => b.onclick = () => pickLink(task, b));
+  if (done) finishOrderTask(task);
 }
 
-function checkChain() {
-  const task = chainState.tasks[chainState.index];
-  if (task.checked) return;
-  task.checked = true;
-  const result = checkOrder(task, task.placed);
-  chainState.correct += result.correct;
-  chainState.total += result.total;
-  if (!result.solved) chainState.mistakes++;
+function pickLink(task, button) {
+  const hint = document.querySelector('#chain-hint');
+  if (tryPlace(task, button.dataset.id)) {
+    hint.className = 'chain-hint ok';
+    hint.textContent = `Dobrze! ${chainLabel(button.dataset.id)}`;
+    renderOrder(task);
+    return;
+  }
+  hint.className = 'chain-hint bad';
+  hint.textContent = `Nie — „${chainLabel(button.dataset.id)}” nie jest teraz następne. Spróbuj inne ogniwo.`;
+  button.classList.remove('shake');
+  void button.offsetWidth;
+  button.classList.add('wrong', 'shake');
+  setTimeout(() => button.classList.remove('wrong'), 900);
+}
+
+function finishOrderTask(task) {
+  const score = taskScore(task);
+  chainState.correct += score.firstTry;
+  chainState.total += score.total;
+  if (score.mistakes) chainState.mistakes++;
   document.querySelector('.quiz-nav strong').textContent = `${chainState.correct} / ${chainState.total}`;
-  renderOrder(task, result);
+  document.querySelector('#chain-hint').textContent = '';
+  document.querySelector('#chain-pool').innerHTML = '<p class="source-note">Odcinek ułożony.</p>';
   const last = chainState.index + 1 === chainState.tasks.length;
-  document.querySelector('#feedback').innerHTML = `<div class="feedback ${result.solved ? '' : 'retry'}"><strong>${result.solved ? 'Cały odcinek ułożony poprawnie!' : `Poprawne połączenia: ${result.correct} z ${result.total}.`}</strong>${result.solved ? '' : `<p>Prawidłowa kolejność:</p><ol class="chain-view compact">${[task.start.id, ...task.answer, task.end.id].map(id => `<li>${chainLabel(id)}</li>`).join('')}</ol>`}</div>${result.solved ? '' : '<button class="secondary" id="retry">Ułóż ten odcinek jeszcze raz <span>↻</span></button>'}<button class="primary" id="next">${last ? 'Zobacz wynik' : 'Następny odcinek'} <span>→</span></button>`;
+  document.querySelector('#feedback').innerHTML = `<div class="feedback ${score.mistakes ? 'retry' : ''}"><strong>${score.mistakes ? `Ułożone! Za pierwszym razem: ${score.firstTry} z ${score.total} ogniw.` : 'Cały odcinek bez jednej pomyłki!'}</strong>${score.mistakes ? '<p>Ogniwa zaznaczone na żółto wymagały kilku prób — warto je powtórzyć.</p>' : ''}</div>${score.mistakes ? '<button class="secondary" id="retry">Ułóż ten odcinek jeszcze raz <span>↻</span></button>' : ''}<button class="primary" id="next">${last ? 'Zobacz wynik' : 'Następny odcinek'} <span>→</span></button>`;
   const retry = document.querySelector('#retry');
-  if (retry) retry.onclick = () => { chainState.tasks[chainState.index] = orderTask(chainLinks.filter(l => [task.start.id, ...task.answer, task.end.id].includes(l.id)), task.title); showOrderTask(); };
+  if (retry) retry.onclick = () => {
+    chainState.correct -= score.firstTry;
+    chainState.total -= score.total;
+    chainState.tasks[chainState.index] = orderTask(chainLinks.filter(l => [task.start.id, ...task.answer, task.end.id].includes(l.id)), task.title);
+    showOrderTask();
+  };
   document.querySelector('#next').onclick = () => { chainState.index++; chainState.index < chainState.tasks.length ? showOrderTask() : finishChain(); };
   document.querySelector('#feedback').scrollIntoView({ block: 'nearest' });
 }
@@ -295,7 +308,7 @@ function showNextQuestion() {
 
 function finishChain() {
   const { mode, correct, total, mistakes } = chainState;
-  app.innerHTML = `<section class="result"><div class="result-leaf">⛓</div><div class="eyebrow">${chainModes[mode].label}</div><h1>${mistakes ? 'Wiedza rośnie z powtórką.' : 'Pięknie łączysz ogniwa.'}</h1><p>${mode === 'chain-next' ? 'Poprawne odpowiedzi' : 'Poprawne połączenia między ogniwami'}.</p><div class="result-score">${correct}<span> / ${total}</span></div><button class="primary" id="again">Jeszcze raz: ${chainModes[mode].title} <span>→</span></button><button class="secondary" id="learn">Zobacz cały łańcuch <span>→</span></button><button class="text-button" id="home">Wróć na stronę główną</button></section>`;
+  app.innerHTML = `<section class="result"><div class="result-leaf">⛓</div><div class="eyebrow">${chainModes[mode].label}</div><h1>${mistakes ? 'Wiedza rośnie z powtórką.' : 'Pięknie łączysz ogniwa.'}</h1><p>${mode === 'chain-next' ? 'Poprawne odpowiedzi' : 'Ogniwa ułożone za pierwszym razem'}.</p><div class="result-score">${correct}<span> / ${total}</span></div><button class="primary" id="again">Jeszcze raz: ${chainModes[mode].title} <span>→</span></button><button class="secondary" id="learn">Zobacz cały łańcuch <span>→</span></button><button class="text-button" id="home">Wróć na stronę główną</button></section>`;
   document.querySelector('#again').onclick = () => startChain(mode);
   document.querySelector('#learn').onclick = chainLearn;
   document.querySelector('#home').onclick = home;

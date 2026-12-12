@@ -157,11 +157,19 @@ export function nextQuestion(link, random = Math.random) {
   return { link, answer, options: mixChain([answer, ...wrong], random) };
 }
 
-// Scores connections: each placed link whose left neighbour is the correct one.
-export function checkOrder(task, placed) {
-  const sequence = [task.start.id, ...placed, task.end.id];
-  const marks = placed.map((id, i) => indexOf(sequence[i]) === indexOf(id) - 1);
-  const endOk = indexOf(placed.at(-1)) === indexOf(task.end.id) - 1;
-  const correct = marks.filter(Boolean).length + (endOk ? 1 : 0);
-  return { marks, endOk, correct, total: placed.length + 1, solved: placed.join() === task.answer.join() };
+// Places a link only if it is the next one in the chain. A miss marks the current step,
+// so the score counts links placed on the first try.
+export function tryPlace(task, id) {
+  task.placed ??= [];
+  task.missed ??= new Set();
+  if (id === task.answer[task.placed.length]) {
+    task.placed.push(id);
+    return true;
+  }
+  task.missed.add(task.placed.length);
+  return false;
+}
+
+export function taskScore(task) {
+  return { firstTry: task.answer.length - (task.missed?.size ?? 0), total: task.answer.length, mistakes: task.missed?.size ?? 0 };
 }
